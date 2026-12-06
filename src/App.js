@@ -6,7 +6,6 @@ const DEFAULT_RECIPES = [];
 
 const INITIAL_EQUIPMENTS = ['Thermomix', 'Cookeo', 'Ninja Double Stack', 'Poêle', 'Four', 'Casserole', 'Airfryer', 'Gaufrier - Croque-Monsieur - Panini', 'Crêpière - Mini woks - Grill', 'Raclette - Pierrade - Fondue', 'Plancha', 'Barbecue', 'Sans Cuisson'];
 const INITIAL_CARBS = ['Pâtes', 'Pommes de terre', 'Semoule', 'Riz', 'Blé', 'Plaisir'];
-const INITIAL_BAKING_CATEGORIES = ['Gâteau', 'Cake / Muffin', 'Tarte / Galette', 'Cookies / Biscuits', 'Goûter / Brioche', 'Plaisir'];
 const SEASONS_LIST = ['Printemps', 'Été', 'Automne', 'Hiver'];
 const STORAGE_ZONES = ['Placard', 'Frigo', 'Congélateur'];
 
@@ -43,7 +42,6 @@ export default function App() {
   const [recipes, setRecipes] = useState(DEFAULT_RECIPES);
   const [equipments, setEquipments] = useState(INITIAL_EQUIPMENTS);
   const [carbsList, setCarbsList] = useState(INITIAL_CARBS);
-  const [bakingCategories, setBakingCategories] = useState(INITIAL_BAKING_CATEGORIES);
   const [menu, setMenu] = useState({
     mondayDinner: '', tuesdayDinner: '', wednesdayDinner: '', thursdayDinner: '', fridayDinner: '', saturdayDinner: '', sundayDinner: '',
     mondayLunch: 'restes', tuesdayLunch: 'restes', wednesdayLunch: '', thursdayLunch: 'restes', fridayLunch: 'restes', saturdayLunch: '', sundayLunch: ''
@@ -64,7 +62,7 @@ export default function App() {
   useEffect(() => {
     async function loadData() {
       setLoading(true);
-
+      
       const { data: recipesData, error: recipesError } = await supabase
         .from('recipes')
         .select('*');
@@ -88,9 +86,6 @@ export default function App() {
         const saved = data.data;
         if (saved.equipments && Array.isArray(saved.equipments)) setEquipments(saved.equipments);
         if (saved.carbsList && Array.isArray(saved.carbsList)) setCarbsList(saved.carbsList);
-        if (saved.bakingCategories && Array.isArray(saved.bakingCategories) && saved.bakingCategories.length > 0) {
-          setBakingCategories(saved.bakingCategories);
-        }
         if (saved.menu) setMenu(saved.menu);
         if (saved.inventory) {
           const migrated = saved.inventory.map(item => ({
@@ -114,7 +109,7 @@ export default function App() {
     async function saveData() {
       const payload = {
         user_key: 'ma_famille',
-        data: { equipments, carbsList, bakingCategories, menu, inventory, bakingItems, shoppingChecks }
+        data: { equipments, carbsList, menu, inventory, bakingItems, shoppingChecks }
       };
 
       const { data: existing } = await supabase
@@ -137,7 +132,7 @@ export default function App() {
 
     const timer = setTimeout(saveData, 1000);
     return () => clearTimeout(timer);
-  }, [equipments, carbsList, bakingCategories, menu, inventory, bakingItems, shoppingChecks, loading]);
+  }, [equipments, carbsList, menu, inventory, bakingItems, shoppingChecks, loading]);
 
   const addRecipe = async (newRecipe) => {
     const payload = {
@@ -195,7 +190,7 @@ export default function App() {
 
   const mealRecipes = recipes.filter(r => r.category !== 'gateau');
   const bakingRecipes = recipes.filter(r => r.category === 'gateau');
-
+  
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans pb-28 relative">
       <header className="bg-indigo-600 text-white p-4 shadow-md sticky top-0 z-10">
@@ -204,14 +199,14 @@ export default function App() {
             <Utensils className="w-6 h-6" />
             Mon Menu Organisé
           </h1>
-
+          
           <div className="flex items-center gap-2">
             <div className="text-xs bg-amber-400 text-slate-900 font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm">
               <Sun className="w-3.5 h-3.5" />
               Saison actuelle : {currentSeason}
             </div>
             <div className="text-xs bg-indigo-700 py-1.5 px-3 rounded-full opacity-90 hidden md:flex items-center gap-1">
-              <Info className="w-3.5 h-3.5" /> {recipes.length} recettes
+               <Info className="w-3.5 h-3.5" /> {recipes.length} recettes
             </div>
           </div>
         </div>
@@ -219,17 +214,17 @@ export default function App() {
 
       <main className="max-w-4xl mx-auto p-4 mt-2">
         {activeTab === 'menu' && (
-          <MenuContainer
-            menu={menu}
-            updateMenu={updateMenu}
+          <MenuContainer 
+            menu={menu} 
+            updateMenu={updateMenu} 
             recipes={recipes}
             mealRecipes={mealRecipes}
-            setMenu={setMenu}
+            setMenu={setMenu} 
             deleteRecipe={deleteRecipe}
-            setViewingRecipe={setViewingRecipe}
+            setViewingRecipe={setViewingRecipe} 
             setEditingRecipe={setEditingRecipe}
             setActiveTab={setActiveTab}
-            currentSeason={currentSeason}
+            currentSeason={currentSeason} 
             equipments={equipments}
             setEquipments={setEquipments}
             carbsList={carbsList}
@@ -238,62 +233,27 @@ export default function App() {
           />
         )}
         {activeTab === 'baking' && (
-          <BakingPlanner
-            menu={menu}
-            bakingItems={bakingItems}
-            setBakingItems={setBakingItems}
-            bakingRecipes={bakingRecipes}
+          <BakingPlanner 
+            menu={menu} 
+            bakingItems={bakingItems} 
+            setBakingItems={setBakingItems} 
+            bakingRecipes={bakingRecipes} 
             recipes={recipes}
             deleteRecipe={deleteRecipe}
-            setViewingRecipe={setViewingRecipe}
+            setViewingRecipe={setViewingRecipe} 
             setEditingRecipe={setEditingRecipe}
             setActiveTab={setActiveTab}
             currentSeason={currentSeason}
             equipments={equipments}
             setEquipments={setEquipments}
-            categoriesList={bakingCategories}
+            carbsList={carbsList}
             subTab={bakingSubTab}
             setSubTab={setBakingSubTab}
           />
         )}
-        {activeTab === 'add' && (
-          <AddRecipeForm
-            addRecipe={addRecipe}
-            editingRecipe={editingRecipe}
-            setEditingRecipe={setEditingRecipe}
-            setActiveTab={setActiveTab}
-            setSelectedImage={setSelectedImage}
-            equipments={equipments}
-            setEquipments={setEquipments}
-            carbsList={carbsList}
-            setCarbsList={setCarbsList}
-            bakingCategories={bakingCategories}
-            setBakingCategories={setBakingCategories}
-          />
-        )}
-        {activeTab === 'inventory' && (
-          <InventoryManager
-            inventory={inventory}
-            setInventory={setInventory}
-            equipments={equipments}
-            setEquipments={setEquipments}
-            carbsList={carbsList}
-            setCarbsList={setCarbsList}
-            bakingCategories={bakingCategories}
-            setBakingCategories={setBakingCategories}
-          />
-        )}
-        {activeTab === 'shopping' && (
-          <ShoppingListView
-            menu={menu}
-            recipes={recipes}
-            inventory={inventory}
-            bakingItems={bakingItems}
-            shoppingChecks={shoppingChecks}
-            setShoppingChecks={setShoppingChecks}
-            setActiveTab={setActiveTab}
-          />
-        )}
+        {activeTab === 'add' && <AddRecipeForm addRecipe={addRecipe} editingRecipe={editingRecipe} setEditingRecipe={setEditingRecipe} setActiveTab={setActiveTab} setSelectedImage={setSelectedImage} equipments={equipments} setEquipments={setEquipments} carbsList={carbsList} setCarbsList={setCarbsList} />}
+        {activeTab === 'inventory' && <InventoryManager inventory={inventory} setInventory={setInventory} equipments={equipments} setEquipments={setEquipments} carbsList={carbsList} setCarbsList={setCarbsList} />}
+        {activeTab === 'shopping' && <ShoppingListView menu={menu} recipes={recipes} inventory={inventory} bakingItems={bakingItems} shoppingChecks={shoppingChecks} setShoppingChecks={setShoppingChecks} setActiveTab={setActiveTab} />}
       </main>
 
       {viewingRecipe && (
@@ -301,17 +261,17 @@ export default function App() {
       )}
 
       {selectedImage && (
-        <div
-          onClick={() => setSelectedImage(null)}
+        <div 
+          onClick={() => setSelectedImage(null)} 
           className="fixed inset-0 z-50 bg-black bg-opacity-80 flex items-center justify-center p-4 cursor-pointer"
         >
           <div className="relative max-w-4xl max-h-full" onClick={(e) => e.stopPropagation()}>
-            <img
-              src={selectedImage}
-              alt="Agrandissement"
+            <img 
+              src={selectedImage} 
+              alt="Agrandissement" 
               className="max-h-[90vh] max-w-[90vw] object-contain rounded-lg shadow-2xl"
             />
-            <button
+            <button 
               onClick={() => setSelectedImage(null)}
               className="absolute top-2 right-2 text-white bg-black bg-opacity-50 rounded-full w-8 h-8 flex items-center justify-center hover:bg-opacity-75 font-bold"
             >
@@ -325,7 +285,7 @@ export default function App() {
         <div className="max-w-md mx-auto flex justify-between items-center relative">
           <NavButton active={activeTab === 'menu'} onClick={() => setActiveTab('menu')} icon={<Calendar />} label="Menus" />
           <NavButton active={activeTab === 'baking'} onClick={() => setActiveTab('baking')} icon={<Cake />} label="Gâteaux" />
-
+          
           <button
             onClick={() => { setEditingRecipe(null); setActiveTab('add'); }}
             className={`bg-indigo-600 hover:bg-indigo-700 text-white p-4 rounded-full shadow-lg transform -translate-y-4 transition-transform hover:scale-105 border-4 border-white flex items-center justify-center flex-shrink-0 ${activeTab === 'add' ? 'ring-2 ring-indigo-400 scale-105' : ''}`}
@@ -358,7 +318,7 @@ function MenuContainer({ menu, updateMenu, recipes, mealRecipes, setMenu, delete
   return (
     <div className="space-y-6">
       <div className="flex bg-slate-200/70 p-1 rounded-xl max-w-md mx-auto">
-        <button
+        <button 
           onClick={() => setSubTab('planning')}
           className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-2
             ${subTab === 'planning' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}
@@ -366,7 +326,7 @@ function MenuContainer({ menu, updateMenu, recipes, mealRecipes, setMenu, delete
         >
           <Calendar className="w-4 h-4" /> Choix de la semaine
         </button>
-        <button
+        <button 
           onClick={() => setSubTab('catalog')}
           className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-2
             ${subTab === 'catalog' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}
@@ -377,30 +337,29 @@ function MenuContainer({ menu, updateMenu, recipes, mealRecipes, setMenu, delete
       </div>
 
       {subTab === 'planning' ? (
-        <MenuPlanner
-          menu={menu}
-          updateMenu={updateMenu}
-          recipes={mealRecipes}
-          setMenu={setMenu}
+        <MenuPlanner 
+          menu={menu} 
+          updateMenu={updateMenu} 
+          recipes={mealRecipes} 
+          setMenu={setMenu} 
           setEditingRecipe={setEditingRecipe}
           setActiveTab={setActiveTab}
-          setViewingRecipe={setViewingRecipe}
-          currentSeason={currentSeason}
+          setViewingRecipe={setViewingRecipe} 
+          currentSeason={currentSeason} 
           equipments={equipments}
         />
       ) : (
-        <RecipeList
-          recipes={mealRecipes}
-          menu={menu}
-          deleteRecipe={deleteRecipe}
-          setViewingRecipe={setViewingRecipe}
+        <RecipeList 
+          recipes={mealRecipes} 
+          menu={menu} 
+          deleteRecipe={deleteRecipe} 
+          setViewingRecipe={setViewingRecipe} 
           setEditingRecipe={setEditingRecipe}
           setActiveTab={setActiveTab}
           currentSeason={currentSeason}
           title="Toutes les recettes de repas"
           equipments={equipments}
-          categoriesList={carbsList}
-          categoryLabel="Féculent / Catégorie"
+          carbsList={carbsList}
         />
       )}
     </div>
@@ -440,36 +399,10 @@ function MenuPlanner({ menu, updateMenu, recipes, setMenu, setViewingRecipe, set
     }
   });
 
-  const pickBalancedRecipe = (candidates, tempEquipCounts) => {
-    if (!candidates || candidates.length === 0) return null;
-
-    const sorted = [...candidates].sort((a, b) => {
-      const countA = (tempEquipCounts[a.equipment] || 0) + (a.additionalEquipment ? (tempEquipCounts[a.additionalEquipment] || 0) : 0);
-      const countB = (tempEquipCounts[b.equipment] || 0) + (b.additionalEquipment ? (tempEquipCounts[b.additionalEquipment] || 0) : 0);
-      return countA - countB;
-    });
-
-    const getRecipeCount = (r) =>
-      (tempEquipCounts[r.equipment] || 0) + (r.additionalEquipment ? (tempEquipCounts[r.additionalEquipment] || 0) : 0);
-
-    const minUsage = getRecipeCount(sorted[0]);
-    const bestCandidates = sorted.filter(r => getRecipeCount(r) === minUsage);
-    const picked = bestCandidates[Math.floor(Math.random() * bestCandidates.length)];
-
-    if (picked.equipment) {
-      tempEquipCounts[picked.equipment] = (tempEquipCounts[picked.equipment] || 0) + 1;
-    }
-    if (picked.additionalEquipment) {
-      tempEquipCounts[picked.additionalEquipment] = (tempEquipCounts[picked.additionalEquipment] || 0) + 1;
-    }
-
-    return picked;
-  };
-
   const generateSmartMenu = () => {
     let newMenu = { ...menu };
     let tempEquipCounts = {};
-
+    
     const eveningDays = [
       { key: 'mondayDinner', reqCarb: 'Blé' },
       { key: 'tuesdayDinner', reqCarb: 'Semoule' },
@@ -486,21 +419,25 @@ function MenuPlanner({ menu, updateMenu, recipes, setMenu, setViewingRecipe, set
       if (possibleRecipes.length === 0) {
         possibleRecipes = recipes.filter(r => r.carb === day.reqCarb || r.additionalCarb === day.reqCarb);
       }
-      const picked = pickBalancedRecipe(possibleRecipes, tempEquipCounts);
-      if (picked) {
-        newMenu[day.key] = picked.id;
+      if (possibleRecipes.length === 0) return;
+
+      possibleRecipes.sort((a, b) => {
+        const countA = (tempEquipCounts[a.equipment] || 0) + (tempEquipCounts[a.additionalEquipment] || 0);
+        const countB = (tempEquipCounts[b.equipment] || 0) + (tempEquipCounts[b.additionalEquipment] || 0);
+        return countA - countB;
+      });
+
+      const getRecipeCount = (r) => (tempEquipCounts[r.equipment] || 0) + (r.additionalEquipment ? (tempEquipCounts[r.additionalEquipment] || 0) : 0);
+      const minUsage = getRecipeCount(possibleRecipes[0]);
+      const bestCandidates = possibleRecipes.filter(r => getRecipeCount(r) === minUsage);
+      const picked = bestCandidates[Math.floor(Math.random() * bestCandidates.length)];
+      
+      newMenu[day.key] = picked.id;
+      if (picked.equipment) {
+        tempEquipCounts[picked.equipment] = (tempEquipCounts[picked.equipment] || 0) + 1;
       }
-    });
-
-    // Génère automatiquement les midis hors « restes » : mercredi, samedi et dimanche midi
-    const openLunchKeys = ['wednesdayLunch', 'saturdayLunch', 'sundayLunch'];
-    const seasonalPool = recipes.filter(r => recipeMatchesSeason(r.season, currentSeason));
-    const fallbackPool = seasonalPool.length > 0 ? seasonalPool : recipes;
-
-    openLunchKeys.forEach(lunchKey => {
-      const picked = pickBalancedRecipe(fallbackPool, tempEquipCounts);
-      if (picked) {
-        newMenu[lunchKey] = picked.id;
+      if (picked.additionalEquipment) {
+        tempEquipCounts[picked.additionalEquipment] = (tempEquipCounts[picked.additionalEquipment] || 0) + 1;
       }
     });
 
@@ -519,10 +456,10 @@ function MenuPlanner({ menu, updateMenu, recipes, setMenu, setViewingRecipe, set
               Générateur Intelligent
             </h2>
             <p className="text-xs text-slate-500">
-              Suggestions automatiques basées sur la saison actuelle ({currentSeason}), incluant mercredi, samedi et dimanche midi.
+              Suggestions automatiques basées sur la saison actuelle ({currentSeason}).
             </p>
           </div>
-          <button
+          <button 
             onClick={generateSmartMenu}
             className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-medium transition-colors text-sm shadow-sm"
           >
@@ -530,7 +467,7 @@ function MenuPlanner({ menu, updateMenu, recipes, setMenu, setViewingRecipe, set
             Générer un menu équilibré
           </button>
         </div>
-
+        
         <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
           {Object.entries(equipmentCounts).length === 0 && <span className="text-sm text-slate-500">Menu vide pour l'instant.</span>}
           {Object.entries(equipmentCounts).map(([equip, count]) => (
@@ -551,7 +488,7 @@ function MenuPlanner({ menu, updateMenu, recipes, setMenu, setViewingRecipe, set
 
       <div className="grid gap-4 md:grid-cols-2">
         {daysConfig.map(day => (
-          <FullDayCard
+          <FullDayCard 
             key={day.key}
             day={day}
             menu={menu}
@@ -599,11 +536,11 @@ function FullDayCard({ day, menu, updateMenu, recipes, setEditingRecipe, setActi
           </h3>
           {day.reqCarb && (
             <span className="bg-slate-100 text-slate-600 text-xs px-2.5 py-1 rounded-md font-semibold border border-slate-200">
-              {day.reqCarb}
+               {day.reqCarb}
             </span>
           )}
         </div>
-
+        
         <div className="space-y-3">
           <div className="bg-slate-50/70 p-3 rounded-lg border border-slate-200/60 space-y-2">
             <div className="flex justify-between items-center text-xs font-semibold text-slate-500 uppercase">
@@ -628,7 +565,7 @@ function FullDayCard({ day, menu, updateMenu, recipes, setEditingRecipe, setActi
                 <span className="text-[11px] text-slate-500 flex items-center gap-1 font-medium">
                   <Settings className="w-3 h-3 text-slate-400" /> {lunchRecipe.equipment}{lunchRecipe.additionalEquipment ? ` + ${lunchRecipe.additionalEquipment}` : ''}
                 </span>
-                <button
+                <button 
                   onClick={() => setViewingRecipe(lunchRecipe)}
                   className="text-[11px] font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded transition-colors flex items-center gap-1"
                 >
@@ -671,7 +608,7 @@ function FullDayCard({ day, menu, updateMenu, recipes, setEditingRecipe, setActi
                 <span className="text-[11px] text-slate-500 flex items-center gap-1 font-medium">
                   <Settings className="w-3 h-3 text-slate-400" /> {dinnerRecipe.equipment}{dinnerRecipe.additionalEquipment ? ` + ${dinnerRecipe.additionalEquipment}` : ''}
                 </span>
-                <button
+                <button 
                   onClick={() => setViewingRecipe(dinnerRecipe)}
                   className="text-[11px] font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded transition-colors flex items-center gap-1"
                 >
@@ -686,15 +623,15 @@ function FullDayCard({ day, menu, updateMenu, recipes, setEditingRecipe, setActi
   );
 }
 
-function RecipeList({ recipes, deleteRecipe, setViewingRecipe, setEditingRecipe, setActiveTab, currentSeason, title, equipments, categoriesList, categoryLabel = 'Toutes les catégories' }) {
+function RecipeList({ recipes, deleteRecipe, setViewingRecipe, setEditingRecipe, setActiveTab, currentSeason, title, equipments, carbsList }) {
   const [filterSeason, setFilterSeason] = useState('Tous');
   const [filterEquip, setFilterEquip] = useState('Tous');
-  const [filterCategory, setFilterCategory] = useState('Tous');
+  const [filterCarb, setFilterCarb] = useState('Tous');
 
   const filteredRecipes = recipes.filter(r => {
     if (filterSeason !== 'Tous' && !recipeMatchesSeason(r.season, filterSeason)) return false;
     if (filterEquip !== 'Tous' && r.equipment !== filterEquip && r.additionalEquipment !== filterEquip) return false;
-    if (filterCategory !== 'Tous' && r.carb !== filterCategory && r.additionalCarb !== filterCategory) return false;
+    if (filterCarb !== 'Tous' && r.carb !== filterCarb && r.additionalCarb !== filterCarb) return false;
     return true;
   });
 
@@ -715,8 +652,8 @@ function RecipeList({ recipes, deleteRecipe, setViewingRecipe, setEditingRecipe,
             <Filter className="w-3.5 h-3.5" /> Filtres :
           </span>
 
-          <select
-            value={filterSeason}
+          <select 
+            value={filterSeason} 
             onChange={(e) => setFilterSeason(e.target.value)}
             className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800"
           >
@@ -724,17 +661,17 @@ function RecipeList({ recipes, deleteRecipe, setViewingRecipe, setEditingRecipe,
             {SEASONS_LIST.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
 
-          <select
-            value={filterCategory}
-            onChange={(e) => setFilterCategory(e.target.value)}
+          <select 
+            value={filterCarb} 
+            onChange={(e) => setFilterCarb(e.target.value)}
             className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800"
           >
-            <option value="Tous">{categoryLabel}</option>
-            {categoriesList.map(c => <option key={c} value={c}>{c}</option>)}
+            <option value="Tous">Toutes les catégories</option>
+            {carbsList.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
 
-          <select
-            value={filterEquip}
+          <select 
+            value={filterEquip} 
             onChange={(e) => setFilterEquip(e.target.value)}
             className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800"
           >
@@ -754,13 +691,11 @@ function RecipeList({ recipes, deleteRecipe, setViewingRecipe, setEditingRecipe,
             <div>
               <div className="flex justify-between items-start gap-2 mb-2">
                 <h3 className="font-bold text-slate-800 text-sm leading-tight">{recipe.name}</h3>
-                {recipe.carb && (
-                  <span className="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2 py-0.5 rounded flex-shrink-0 border border-indigo-100">
-                    {recipe.carb}{recipe.additionalCarb ? ` + ${recipe.additionalCarb}` : ''}
-                  </span>
-                )}
+                <span className="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2 py-0.5 rounded flex-shrink-0 border border-indigo-100">
+                  {recipe.carb}{recipe.additionalCarb ? ` + ${recipe.additionalCarb}` : ''}
+                </span>
               </div>
-
+              
               {recipe.image && (
                 <div className="mb-2 h-32 w-full overflow-hidden rounded-lg border border-slate-200">
                   <img src={recipe.image} alt={recipe.name} className="w-full h-full object-cover" />
@@ -787,7 +722,7 @@ function RecipeList({ recipes, deleteRecipe, setViewingRecipe, setEditingRecipe,
             </div>
 
             <div className="flex justify-between items-center pt-3 border-t border-slate-100 mt-2">
-              <button
+              <button 
                 onClick={() => setViewingRecipe(recipe)}
                 className="text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-md transition-colors flex items-center gap-1"
               >
@@ -795,7 +730,7 @@ function RecipeList({ recipes, deleteRecipe, setViewingRecipe, setEditingRecipe,
               </button>
 
               <div className="flex items-center gap-1">
-                <button
+                <button 
                   onClick={() => {
                     setEditingRecipe(recipe);
                     setActiveTab('add');
@@ -806,7 +741,7 @@ function RecipeList({ recipes, deleteRecipe, setViewingRecipe, setEditingRecipe,
                   <Pencil className="w-4 h-4" />
                 </button>
 
-                <button
+                <button 
                   onClick={() => { if (window.confirm("Supprimer cette recette ?")) deleteRecipe(recipe.id); }}
                   className="text-slate-400 hover:text-red-600 p-1.5 rounded transition-colors"
                   title="Supprimer la recette"
@@ -827,7 +762,7 @@ function RecipeList({ recipes, deleteRecipe, setViewingRecipe, setEditingRecipe,
   );
 }
 
-function BakingPlanner({ menu, bakingItems, setBakingItems, setEditingRecipe, setActiveTab, bakingRecipes, recipes, deleteRecipe, setViewingRecipe, currentSeason, equipments, categoriesList, subTab, setSubTab }) {
+function BakingPlanner({ menu, bakingItems, setBakingItems, setEditingRecipe, setActiveTab, bakingRecipes, recipes, deleteRecipe, setViewingRecipe, currentSeason, equipments, carbsList, subTab, setSubTab }) {
   const updateBakingItem = (index, recipeId) => {
     const updated = [...bakingItems];
     updated[index] = recipeId;
@@ -836,18 +771,18 @@ function BakingPlanner({ menu, bakingItems, setBakingItems, setEditingRecipe, se
 
   const generateSmartBaking = () => {
     if (bakingRecipes.length === 0) return;
-
+    
     const shuffled = [...bakingRecipes].sort(() => 0.5 - Math.random());
     const first = shuffled[0] ? shuffled[0].id : '';
     const second = shuffled[1] ? shuffled[1].id : first;
-
+    
     setBakingItems([first, second]);
   };
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
       <div className="flex bg-slate-200/70 p-1 rounded-xl">
-        <button
+        <button 
           onClick={() => setSubTab('planning')}
           className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-2
             ${subTab === 'planning' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}
@@ -855,7 +790,7 @@ function BakingPlanner({ menu, bakingItems, setBakingItems, setEditingRecipe, se
         >
           <Calendar className="w-4 h-4" /> Choix de la semaine ({bakingItems.filter(Boolean).length}/2)
         </button>
-        <button
+        <button 
           onClick={() => setSubTab('list')}
           className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-2
             ${subTab === 'list' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}
@@ -874,7 +809,7 @@ function BakingPlanner({ menu, bakingItems, setBakingItems, setEditingRecipe, se
               </h2>
               <p className="text-xs text-slate-500">Sélectionnez ou générez vos pâtisseries de la semaine.</p>
             </div>
-            <button
+            <button 
               onClick={generateSmartBaking}
               className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-medium transition-colors text-sm shadow-sm"
             >
@@ -906,7 +841,7 @@ function BakingPlanner({ menu, bakingItems, setBakingItems, setEditingRecipe, se
                   {selectedRecipe && (
                     <div className="flex justify-between items-center pt-2 border-t border-slate-100">
                       <span className="text-xs text-slate-600 font-medium">Appareil : {selectedRecipe.equipment}{selectedRecipe.additionalEquipment ? ` + ${selectedRecipe.additionalEquipment}` : ''}</span>
-                      <button
+                      <button 
                         onClick={() => setViewingRecipe(selectedRecipe)}
                         className="text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1 rounded transition-colors flex items-center gap-1"
                       >
@@ -920,26 +855,24 @@ function BakingPlanner({ menu, bakingItems, setBakingItems, setEditingRecipe, se
           </div>
         </div>
       ) : (
-        <RecipeList
-          recipes={bakingRecipes}
-          deleteRecipe={deleteRecipe}
-          setViewingRecipe={setViewingRecipe}
+        <RecipeList 
+          recipes={bakingRecipes} 
+          deleteRecipe={deleteRecipe} 
+          setViewingRecipe={setViewingRecipe} 
           setEditingRecipe={setEditingRecipe}
           setActiveTab={setActiveTab}
           currentSeason={currentSeason}
           equipments={equipments}
-          categoriesList={categoriesList}
-          categoryLabel="Catégories gâteaux"
+          carbsList={carbsList}
         />
       )}
     </div>
   );
 }
 
-function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTab, setSelectedImage, equipments, setEquipments, carbsList, setCarbsList, bakingCategories, setBakingCategories }) {
-  const [category, setCategory] = useState('repas');
+function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTab, setSelectedImage, equipments, setEquipments, carbsList, setCarbsList }) {
   const [name, setName] = useState('');
-  const [carb, setCarb] = useState(carbsList[0] || 'Pâtes');
+  const [carb, setCarb] = useState(carbsList[0] || 'Plaisir');
   const [showNewCarbInput, setShowNewCarbInput] = useState(false);
   const [newCarbName, setNewCarbName] = useState('');
   const [showNewCarbSelect, setShowNewCarbSelect] = useState(false);
@@ -950,24 +883,19 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
   const [showNewEquipSelect, setShowNewEquipSelect] = useState(false);
   const [additionalEquipment, setAdditionalEquipment] = useState('');
   const [selectedSeasons, setSelectedSeasons] = useState(['Toutes']);
+  const [category, setCategory] = useState('repas');
   const [url, setUrl] = useState('');
   const [image, setImage] = useState('');
   const [instructions, setInstructions] = useState('');
   const [ingredientsText, setIngredientsText] = useState('');
-
-  const activeCategoryList = category === 'gateau' ? bakingCategories : carbsList;
-
+  
   useEffect(() => {
     if (editingRecipe) {
-      const cat = editingRecipe.category || 'repas';
-      setCategory(cat);
-      const listForCat = cat === 'gateau' ? bakingCategories : carbsList;
-
       setName(editingRecipe.name || '');
-      if (listForCat.includes(editingRecipe.carb)) {
+      if (carbsList.includes(editingRecipe.carb)) {
         setCarb(editingRecipe.carb);
-      } else {
-        setCarb(listForCat[0] || '');
+      } else if (editingRecipe.carb) {
+        setCarb(carbsList[0] || 'Plaisir');
       }
       if (editingRecipe.additionalCarb) {
         setShowNewCarbSelect(true);
@@ -988,11 +916,12 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
         setShowNewEquipSelect(false);
         setAdditionalEquipment('');
       }
+      setCategory(editingRecipe.category || 'repas');
       setUrl(editingRecipe.url || '');
       setImage(editingRecipe.image || '');
       setInstructions(editingRecipe.instructions || '');
       setIngredientsText(editingRecipe.ingredients ? editingRecipe.ingredients.join('\n') : '');
-
+      
       if (editingRecipe.season) {
         if (typeof editingRecipe.season === 'string') {
           if (editingRecipe.season === 'Toutes') {
@@ -1007,30 +936,14 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
         setSelectedSeasons(['Toutes']);
       }
     }
-  }, [editingRecipe, equipments, carbsList, bakingCategories]);
-
-  const handleCategorySwitch = (nextCategory) => {
-    setCategory(nextCategory);
-    const nextList = nextCategory === 'gateau' ? bakingCategories : carbsList;
-    setCarb(nextList[0] || '');
-    setAdditionalCarb('');
-    setShowNewCarbSelect(false);
-    setShowNewCarbInput(false);
-  };
+  }, [editingRecipe, equipments, carbsList]);
 
   const handleAddNewCarbQuick = (e) => {
     e.preventDefault();
     const trimmed = newCarbName.trim();
     if (!trimmed) return;
-
-    if (category === 'gateau') {
-      if (!bakingCategories.some(c => c.toLowerCase() === trimmed.toLowerCase())) {
-        setBakingCategories([...bakingCategories, trimmed]);
-      }
-    } else {
-      if (!carbsList.some(c => c.toLowerCase() === trimmed.toLowerCase())) {
-        setCarbsList([...carbsList, trimmed]);
-      }
+    if (!carbsList.some(c => c.toLowerCase() === trimmed.toLowerCase())) {
+      setCarbsList([...carbsList, trimmed]);
     }
     setCarb(trimmed);
     setNewCarbName('');
@@ -1068,7 +981,7 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
       setSelectedSeasons(current);
     }
   };
-
+  
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -1130,7 +1043,7 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
           <Plus className="w-5 h-5 text-indigo-600" /> {editingRecipe ? 'Modifier la recette' : 'Ajouter une nouvelle recette'}
         </h2>
         {editingRecipe && (
-          <button
+          <button 
             type="button"
             onClick={() => { setEditingRecipe(null); setActiveTab('menu'); }}
             className="text-xs text-slate-500 hover:text-slate-800 underline"
@@ -1147,13 +1060,13 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
             <label className={`flex-1 p-3 rounded-xl border flex items-center justify-center gap-2 cursor-pointer transition-all
               ${category === 'repas' ? 'bg-indigo-50 border-indigo-300 text-indigo-700' : 'bg-slate-50 border-slate-300 text-slate-700'}`}
             >
-              <input type="radio" name="recipeCat" checked={category === 'repas'} onChange={() => handleCategorySwitch('repas')} className="hidden" />
+              <input type="radio" name="recipeCat" checked={category === 'repas'} onChange={() => { setCategory('repas'); setCarb('Pâtes'); }} className="hidden" />
               🍽️ Plat / Repas
             </label>
             <label className={`flex-1 p-3 rounded-xl border flex items-center justify-center gap-2 cursor-pointer transition-all
               ${category === 'gateau' ? 'bg-indigo-50 border-indigo-300 text-indigo-700' : 'bg-slate-50 border-slate-300 text-slate-700'}`}
             >
-              <input type="radio" name="recipeCat" checked={category === 'gateau'} onChange={() => handleCategorySwitch('gateau')} className="hidden" />
+              <input type="radio" name="recipeCat" checked={category === 'gateau'} onChange={() => { setCategory('gateau'); setCarb('Plaisir'); }} className="hidden" />
               🍰 Gâteau / Goûter
             </label>
           </div>
@@ -1161,8 +1074,8 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Nom de la recette</label>
-          <input
-            type="text"
+          <input 
+            type="text" 
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -1172,102 +1085,102 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <div className="flex justify-between items-center mb-1">
-              <label className="block text-xs font-semibold text-slate-700 uppercase">
-                {category === 'gateau' ? 'Catégorie gâteau' : 'Féculent / Catégorie'}
-              </label>
-              {!showNewCarbInput && (
-                <button
-                  type="button"
-                  onClick={() => setShowNewCarbInput(true)}
-                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
-                >
-                  + Nouvelle catégorie
-                </button>
-              )}
-            </div>
-
-            {showNewCarbInput ? (
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="Nom de la catégorie..."
-                  value={newCarbName}
-                  onChange={(e) => setNewCarbName(e.target.value)}
-                  className="flex-1 bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs text-slate-900"
-                />
-                <button
-                  type="button"
-                  onClick={handleAddNewCarbQuick}
-                  className="bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium"
-                >
-                  Ajouter
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowNewCarbInput(false)}
-                  className="text-slate-400 hover:text-slate-600 text-xs px-1"
-                >
-                  ✕
-                </button>
-              </div>
-            ) : (
-              <select
-                value={carb}
-                onChange={(e) => {
-                  setCarb(e.target.value);
-                  if (additionalCarb === e.target.value) {
-                    setAdditionalCarb('');
-                  }
-                }}
-                className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:ring-indigo-500"
-              >
-                {activeCategoryList.map(c => <option key={c} value={c}>{c}</option>)}
-              </select>
-            )}
-
-            {!showNewCarbSelect ? (
-              <button
-                type="button"
-                onClick={() => setShowNewCarbSelect(true)}
-                className="flex items-center gap-2 text-xs font-semibold text-indigo-600 hover:text-indigo-800 mt-1 transition-colors"
-              >
-                <div className="w-5 h-5 rounded-full border border-indigo-600 flex items-center justify-center">
-                  <Plus className="w-3.5 h-3.5" />
-                </div>
-                {category === 'gateau' ? 'Ajouter une autre catégorie gâteau (facultatif)' : 'Ajouter un autre féculent/catégorie (facultatif)'}
-              </button>
-            ) : (
-              <div className="space-y-2 mt-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs font-semibold text-slate-700">Seconde catégorie :</span>
+          {category === 'repas' && (
+            <div className="space-y-2">
+              <div className="flex justify-between items-center mb-1">
+                <label className="block text-xs font-semibold text-slate-700 uppercase">Féculent / Catégorie</label>
+                {!showNewCarbInput && (
                   <button
                     type="button"
-                    onClick={() => {
-                      setShowNewCarbSelect(false);
-                      setAdditionalCarb('');
-                    }}
-                    className="text-slate-400 hover:text-slate-700 text-xs"
+                    onClick={() => setShowNewCarbInput(true)}
+                    className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
                   >
-                    ✕ Retirer
+                    + Nouvelle catégorie
+                  </button>
+                )}
+              </div>
+
+              {showNewCarbInput ? (
+                <div className="flex gap-2">
+                  <input 
+                    type="text"
+                    placeholder="Nom de la catégorie..."
+                    value={newCarbName}
+                    onChange={(e) => setNewCarbName(e.target.value)}
+                    className="flex-1 bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs text-slate-900"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddNewCarbQuick}
+                    className="bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium"
+                  >
+                    Ajouter
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowNewCarbInput(false)}
+                    className="text-slate-400 hover:text-slate-600 text-xs px-1"
+                  >
+                    ✕
                   </button>
                 </div>
-                <select
-                  value={additionalCarb}
-                  onChange={(e) => setAdditionalCarb(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs text-slate-900 focus:ring-indigo-500"
+              ) : (
+                <select 
+                  value={carb}
+                  onChange={(e) => {
+                    setCarb(e.target.value);
+                    if (additionalCarb === e.target.value) {
+                      setAdditionalCarb('');
+                    }
+                  }}
+                  className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:ring-indigo-500"
                 >
-                  <option value="">-- Choisir une autre catégorie --</option>
-                  {activeCategoryList
-                    .filter(c => c !== carb)
-                    .map(c => <option key={c} value={c}>{c}</option>)}
+                  {carbsList.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
-              </div>
-            )}
-          </div>
+              )}
 
-          <div className="space-y-2">
+              {!showNewCarbSelect ? (
+                <button
+                  type="button"
+                  onClick={() => setShowNewCarbSelect(true)}
+                  className="flex items-center gap-2 text-xs font-semibold text-indigo-600 hover:text-indigo-800 mt-1 transition-colors"
+                >
+                  <div className="w-5 h-5 rounded-full border border-indigo-600 flex items-center justify-center">
+                    <Plus className="w-3.5 h-3.5" />
+                  </div>
+                  Ajouter un autre féculent/catégorie (facultatif)
+                </button>
+              ) : (
+                <div className="space-y-2 mt-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-semibold text-slate-700">Seconde catégorie :</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowNewCarbSelect(false);
+                        setAdditionalCarb('');
+                      }}
+                      className="text-slate-400 hover:text-slate-700 text-xs"
+                    >
+                      ✕ Retirer
+                    </button>
+                  </div>
+                  <select 
+                    value={additionalCarb}
+                    onChange={(e) => setAdditionalCarb(e.target.value)}
+                    className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs text-slate-900 focus:ring-indigo-500"
+                  >
+                    <option value="">-- Choisir une autre catégorie --</option>
+                    {carbsList
+                      .filter(c => c !== carb)
+                      .map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className={category === 'gateau' ? 'col-span-full space-y-2' : 'space-y-2'}>
             <div className="flex justify-between items-center mb-1">
               <label className="block text-xs font-semibold text-slate-700 uppercase">Appareil utilisé</label>
               {!showNewEquipInput && (
@@ -1283,7 +1196,7 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
 
             {showNewEquipInput ? (
               <div className="flex gap-2">
-                <input
+                <input 
                   type="text"
                   placeholder="Nom du nouvel appareil..."
                   value={newEquipName}
@@ -1306,7 +1219,7 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
                 </button>
               </div>
             ) : (
-              <select
+              <select 
                 value={equipment}
                 onChange={(e) => {
                   setEquipment(e.target.value);
@@ -1346,7 +1259,7 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
                     ✕ Retirer
                   </button>
                 </div>
-                <select
+                <select 
                   value={additionalEquipment}
                   onChange={(e) => setAdditionalEquipment(e.target.value)}
                   className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs text-slate-900 focus:ring-indigo-500"
@@ -1365,8 +1278,8 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
           <label className="block text-xs font-semibold text-slate-700 uppercase mb-2">Saison(s) idéale(s)</label>
           <div className="flex flex-wrap gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
             <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
-              <input
-                type="checkbox"
+              <input 
+                type="checkbox" 
                 checked={selectedSeasons.includes('Toutes')}
                 onChange={() => handleSeasonCheckboxChange('Toutes')}
                 className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
@@ -1375,8 +1288,8 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
             </label>
             {SEASONS_LIST.map(s => (
               <label key={s} className="flex items-center gap-2 text-xs font-medium cursor-pointer">
-                <input
-                  type="checkbox"
+                <input 
+                  type="checkbox" 
                   checked={!selectedSeasons.includes('Toutes') && selectedSeasons.includes(s)}
                   onChange={() => handleSeasonCheckboxChange(s)}
                   className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
@@ -1390,8 +1303,8 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Lien internet optionnel</label>
-            <input
-              type="url"
+            <input 
+              type="url" 
               placeholder="https://www.marmiton.org/..."
               value={url}
               onChange={(e) => setUrl(e.target.value)}
@@ -1400,8 +1313,8 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Photo optionnelle</label>
-            <input
-              type="file"
+            <input 
+              type="file" 
               accept="image/*"
               onChange={handleImageChange}
               className="w-full text-xs text-slate-500 file:mr-2 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
@@ -1412,8 +1325,8 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
         {image && (
           <div className="relative w-32 h-32 rounded-lg overflow-hidden border border-slate-200">
             <img src={image} alt="Aperçu" onClick={() => setSelectedImage(image)} className="w-full h-full object-cover cursor-pointer hover:opacity-95 transition" />
-            <button
-              type="button"
+            <button 
+              type="button" 
               onClick={() => setImage('')}
               className="absolute top-1 right-1 bg-slate-900/70 text-white rounded-full p-1 text-xs"
             >
@@ -1424,7 +1337,7 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Ingrédients (1 par ligne)</label>
-          <textarea
+          <textarea 
             rows={3}
             value={ingredientsText}
             onChange={(e) => setIngredientsText(e.target.value)}
@@ -1436,7 +1349,7 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Instructions de préparation</label>
-          <textarea
+          <textarea 
             rows={3}
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
@@ -1445,7 +1358,7 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
           />
         </div>
 
-        <button
+          <button 
           type="submit"
           className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 rounded-xl transition-colors shadow-sm text-sm"
         >
@@ -1456,7 +1369,7 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
   );
 }
 
-function InventoryManager({ inventory, setInventory, equipments, setEquipments, carbsList, setCarbsList, bakingCategories, setBakingCategories }) {
+function InventoryManager({ inventory, setInventory, equipments, setEquipments, carbsList, setCarbsList }) {
   const [subTab, setSubTab] = useState('inventory');
   const [newItemName, setNewItemName] = useState('');
   const [newItemStatus, setNewItemStatus] = useState('Plein');
@@ -1465,7 +1378,6 @@ function InventoryManager({ inventory, setInventory, equipments, setEquipments, 
   const [filterZone, setFilterZone] = useState('Tous');
   const [newEquipName, setNewEquipName] = useState('');
   const [newCarbName, setNewCarbName] = useState('');
-  const [newBakingCatName, setNewBakingCatName] = useState('');
 
   const addItem = (e) => {
     e.preventDefault();
@@ -1541,28 +1453,6 @@ function InventoryManager({ inventory, setInventory, equipments, setEquipments, 
     }
   };
 
-  const addBakingCategory = (e) => {
-    e.preventDefault();
-    const trimmed = newBakingCatName.trim();
-    if (!trimmed) return;
-    if (bakingCategories.some(c => c.toLowerCase() === trimmed.toLowerCase())) {
-      alert("Cette catégorie de gâteau existe déjà !");
-      return;
-    }
-    setBakingCategories([...bakingCategories, trimmed]);
-    setNewBakingCatName('');
-  };
-
-  const removeBakingCategory = (catToDelete) => {
-    if (bakingCategories.length <= 1) {
-      alert("Vous devez garder au moins une catégorie de gâteau.");
-      return;
-    }
-    if (window.confirm(`Supprimer la catégorie de gâteau "${catToDelete}" ?`)) {
-      setBakingCategories(bakingCategories.filter(c => c !== catToDelete));
-    }
-  };
-
   const filteredInventory = inventory.filter(item => {
     if (filterZone === 'Tous') return true;
     return item.zone === filterZone;
@@ -1587,38 +1477,30 @@ function InventoryManager({ inventory, setInventory, equipments, setEquipments, 
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5 max-w-2xl mx-auto space-y-6">
-      <div className="flex flex-wrap bg-slate-200/70 p-1 rounded-xl gap-1">
-        <button
+      <div className="flex bg-slate-200/70 p-1 rounded-xl">
+        <button 
           onClick={() => setSubTab('inventory')}
-          className={`flex-1 py-2 px-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5
+          className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-2
             ${subTab === 'inventory' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}
           `}
         >
-          <Package className="w-3.5 h-3.5" /> Provisions ({inventory.length})
+          <Package className="w-4 h-4" /> Provisions ({inventory.length})
         </button>
-        <button
+        <button 
           onClick={() => setSubTab('equipments')}
-          className={`flex-1 py-2 px-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5
+          className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-2
             ${subTab === 'equipments' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}
           `}
         >
-          <Settings className="w-3.5 h-3.5" /> Appareils ({equipments.length})
+          <Settings className="w-4 h-4" /> Appareils ({equipments.length})
         </button>
-        <button
+        <button 
           onClick={() => setSubTab('carbs')}
-          className={`flex-1 py-2 px-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5
+          className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-2
             ${subTab === 'carbs' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}
           `}
         >
-          <Tag className="w-3.5 h-3.5" /> Féculents ({carbsList.length})
-        </button>
-        <button
-          onClick={() => setSubTab('bakingCats')}
-          className={`flex-1 py-2 px-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5
-            ${subTab === 'bakingCats' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}
-          `}
-        >
-          <Cake className="w-3.5 h-3.5" /> Cat. Gâteaux ({bakingCategories.length})
+          <Tag className="w-4 h-4" /> Féculents ({carbsList.length})
         </button>
       </div>
 
@@ -1636,22 +1518,22 @@ function InventoryManager({ inventory, setInventory, equipments, setEquipments, 
           <form onSubmit={addItem} className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
             <h3 className="text-xs font-bold text-slate-700 uppercase">Ajouter un article</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input
-                type="text"
-                placeholder="Nom (ex: Lait, Farine, Steaks...)"
+              <input 
+                type="text" 
+                placeholder="Nom (ex: Lait, Farine, Steaks...)" 
                 value={newItemName}
                 onChange={(e) => setNewItemName(e.target.value)}
                 className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm"
               />
               <div className="flex gap-2">
-                <select
+                <select 
                   value={newItemZone}
                   onChange={(e) => setNewItemZone(e.target.value)}
                   className="flex-1 bg-white border border-slate-300 rounded-lg px-2 py-2 text-xs font-semibold text-slate-700"
                 >
                   {STORAGE_ZONES.map(z => <option key={z} value={z}>{z}</option>)}
                 </select>
-                <select
+                <select 
                   value={newItemStatus}
                   onChange={(e) => setNewItemStatus(e.target.value)}
                   className="flex-1 bg-white border border-slate-300 rounded-lg px-2 py-2 text-xs font-semibold text-slate-700"
@@ -1665,7 +1547,7 @@ function InventoryManager({ inventory, setInventory, equipments, setEquipments, 
             <div className="flex flex-col sm:flex-row items-center gap-2 pt-1">
               <div className="flex items-center gap-2 w-full sm:w-auto flex-1">
                 <span className="text-xs font-semibold text-slate-600 whitespace-nowrap">Péremption :</span>
-                <input
+                <input 
                   type="date"
                   value={newItemExpiry}
                   onChange={(e) => setNewItemExpiry(e.target.value)}
@@ -1679,7 +1561,7 @@ function InventoryManager({ inventory, setInventory, equipments, setEquipments, 
           </form>
 
           <div className="flex bg-slate-100 p-1 rounded-xl">
-            <button
+            <button 
               onClick={() => setFilterZone('Tous')}
               className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all
                 ${filterZone === 'Tous' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600'}
@@ -1688,7 +1570,7 @@ function InventoryManager({ inventory, setInventory, equipments, setEquipments, 
               Tout ({inventory.length})
             </button>
             {STORAGE_ZONES.map(z => (
-              <button
+              <button 
                 key={z}
                 onClick={() => setFilterZone(z)}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all
@@ -1710,8 +1592,8 @@ function InventoryManager({ inventory, setInventory, equipments, setEquipments, 
                     <span className="font-medium text-slate-800 text-sm">{item.name}</span>
                     <div className="flex items-center gap-2 mt-1">
                       <span className="text-[10px] text-slate-400">Péremption :</span>
-                      <input
-                        type="date"
+                      <input 
+                        type="date" 
                         value={item.expiryDate || ''}
                         onChange={(e) => updateExpiry(originalIndex, e.target.value)}
                         className={`text-[11px] rounded px-1.5 py-0.5 border ${getExpiryBadgeStyle(item.expiryDate)}`}
@@ -1720,16 +1602,16 @@ function InventoryManager({ inventory, setInventory, equipments, setEquipments, 
                   </div>
 
                   <div className="flex items-center gap-2 flex-wrap justify-end">
-                    <select
-                      value={item.zone || 'Placard'}
+                    <select 
+                      value={item.zone || 'Placard'} 
                       onChange={(e) => updateZone(originalIndex, e.target.value)}
                       className="text-xs font-semibold rounded-md px-2 py-1 border bg-slate-50 text-slate-700 border-slate-200"
                     >
                       {STORAGE_ZONES.map(z => <option key={z} value={z}>{z}</option>)}
                     </select>
 
-                    <select
-                      value={item.status}
+                    <select 
+                      value={item.status} 
                       onChange={(e) => updateStatus(originalIndex, e.target.value)}
                       className={`text-xs font-semibold rounded-md px-2 py-1 border
                         ${item.status === 'Plein' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : ''}
@@ -1742,7 +1624,7 @@ function InventoryManager({ inventory, setInventory, equipments, setEquipments, 
                       <option value="Presque vide">Presque vide</option>
                     </select>
 
-                    <button
+                    <button 
                       onClick={() => {
                         if (window.confirm("Supprimer cet élément ?")) {
                           removeItem(originalIndex);
@@ -1774,9 +1656,9 @@ function InventoryManager({ inventory, setInventory, equipments, setEquipments, 
           </div>
 
           <form onSubmit={addEquipment} className="flex gap-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <input
-              type="text"
-              placeholder="Nouvel appareil (ex: Machine à pain)..."
+            <input 
+              type="text" 
+              placeholder="Nouvel appareil (ex: Machine à pain)..." 
               value={newEquipName}
               onChange={(e) => setNewEquipName(e.target.value)}
               className="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm"
@@ -1793,8 +1675,8 @@ function InventoryManager({ inventory, setInventory, equipments, setEquipments, 
                   <Settings className="w-4 h-4 text-indigo-600" />
                   {eq}
                 </span>
-                <button
-                  type="button"
+                <button 
+                  type="button" 
                   onClick={() => removeEquipment(eq)}
                   className="text-slate-400 hover:text-red-600 p-1 transition-colors"
                   title="Supprimer"
@@ -1805,21 +1687,21 @@ function InventoryManager({ inventory, setInventory, equipments, setEquipments, 
             ))}
           </div>
         </div>
-      ) : subTab === 'carbs' ? (
+      ) : (
         <div className="space-y-6">
           <div>
             <h2 className="font-bold text-slate-800 text-lg flex items-center gap-2 mb-1">
-              <Tag className="w-5 h-5 text-indigo-600" /> Gestion des Féculents / Catégories Repas
+              <Tag className="w-5 h-5 text-indigo-600" /> Gestion des Féculents / Catégories
             </h2>
             <p className="text-xs text-slate-500">
-              Ajoutez ou supprimez les catégories de féculents disponibles pour vos plats et repas.
+              Ajoutez ou supprimez les catégories de féculents disponibles pour vos recettes.
             </p>
           </div>
 
           <form onSubmit={addCarb} className="flex gap-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <input
-              type="text"
-              placeholder="Nouvelle catégorie (ex: Polenta, Quinoa)..."
+            <input 
+              type="text" 
+              placeholder="Nouvelle catégorie (ex: Polenta, Quinoa)..." 
               value={newCarbName}
               onChange={(e) => setNewCarbName(e.target.value)}
               className="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm"
@@ -1836,52 +1718,9 @@ function InventoryManager({ inventory, setInventory, equipments, setEquipments, 
                   <Tag className="w-4 h-4 text-indigo-600" />
                   {c}
                 </span>
-                <button
-                  type="button"
+                <button 
+                  type="button" 
                   onClick={() => removeCarb(c)}
-                  className="text-slate-400 hover:text-red-600 p-1 transition-colors"
-                  title="Supprimer"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-6">
-          <div>
-            <h2 className="font-bold text-slate-800 text-lg flex items-center gap-2 mb-1">
-              <Cake className="w-5 h-5 text-indigo-600" /> Gestion des Catégories de Gâteaux
-            </h2>
-            <p className="text-xs text-slate-500">
-              Catégories dédiées à l'onglet Gâteaux (indépendantes des féculents des repas).
-            </p>
-          </div>
-
-          <form onSubmit={addBakingCategory} className="flex gap-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <input
-              type="text"
-              placeholder="Nouvelle catégorie gâteau (ex: Crêpes, Financiers)..."
-              value={newBakingCatName}
-              onChange={(e) => setNewBakingCatName(e.target.value)}
-              className="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm"
-            />
-            <button type="submit" className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
-              Ajouter
-            </button>
-          </form>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {bakingCategories.map(c => (
-              <div key={c} className="bg-white border border-slate-200 text-slate-800 text-xs p-3 rounded-xl flex items-center justify-between shadow-sm font-medium">
-                <span className="flex items-center gap-2">
-                  <Cake className="w-4 h-4 text-indigo-600" />
-                  {c}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => removeBakingCategory(c)}
                   className="text-slate-400 hover:text-red-600 p-1 transition-colors"
                   title="Supprimer"
                 >
@@ -1903,7 +1742,7 @@ function ShoppingListView({ menu, recipes, inventory, bakingItems, shoppingCheck
     ...Object.values(menu).filter(val => val && val !== 'restes'),
     ...bakingItems.filter(Boolean)
   ];
-
+  
   const ingredientMap = {};
 
   activeRecipeIds.forEach(id => {
@@ -1947,7 +1786,7 @@ function ShoppingListView({ menu, recipes, inventory, bakingItems, shoppingCheck
           <p className="text-xs text-slate-500">Basée sur les menus, gâteaux et l'état de vos provisions.</p>
         </div>
         {rawList.length > 0 && (
-          <button
+          <button 
             onClick={copyListText}
             className="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
           >
@@ -1960,7 +1799,7 @@ function ShoppingListView({ menu, recipes, inventory, bakingItems, shoppingCheck
       {rawList.length === 0 ? (
         <div className="text-center py-10 bg-slate-50 rounded-xl border border-dashed border-slate-300">
           <p className="text-slate-500 text-sm mb-2">Aucun menu ou gâteau planifié pour l'instant.</p>
-          <button
+          <button 
             onClick={() => setActiveTab('menu')}
             className="text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-4 py-2 rounded-lg transition-colors"
           >
@@ -1974,18 +1813,18 @@ function ShoppingListView({ menu, recipes, inventory, bakingItems, shoppingCheck
             const isChecked = !!shoppingChecks[ing];
 
             return (
-              <div
-                key={idx}
+              <div 
+                key={idx} 
                 onClick={() => toggleCheck(ing)}
                 className={`flex items-center justify-between p-3.5 cursor-pointer transition-colors
                   ${isChecked ? 'bg-slate-50 opacity-60 line-through' : 'bg-white hover:bg-slate-50'}
                 `}
               >
                 <div className="flex items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={isChecked}
-                    onChange={() => {}}
+                  <input 
+                    type="checkbox" 
+                    checked={isChecked} 
+                    onChange={() => {}} 
                     className="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500"
                   />
                   <span className="font-medium text-slate-800 text-sm capitalize">{ing}</span>
@@ -2006,7 +1845,7 @@ function RecipeModal({ recipe, onClose, setSelectedImage }) {
   return (
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
       <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-6 relative">
-        <button
+        <button 
           onClick={onClose}
           className="absolute top-4 right-4 bg-slate-100 hover:bg-slate-200 p-2 rounded-full text-slate-600 transition-colors z-10"
         >
@@ -2014,11 +1853,9 @@ function RecipeModal({ recipe, onClose, setSelectedImage }) {
         </button>
 
         <div>
-          <div className="flex items-center gap-2 mb-2 flex-wrap">
+          <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-semibold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md border border-indigo-100">
-              {recipe.category === 'gateau'
-                ? `🍰 ${recipe.carb ? `${recipe.carb}${recipe.additionalCarb ? ` + ${recipe.additionalCarb}` : ''}` : 'Gâteau'}`
-                : `${recipe.carb}${recipe.additionalCarb ? ` + ${recipe.additionalCarb}` : ''}`}
+              {recipe.category === 'gateau' ? '🍰 Gâteau' : `${recipe.carb}${recipe.additionalCarb ? ` + ${recipe.additionalCarb}` : ''}`}
             </span>
             <span className="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-medium">
               {recipe.equipment}{recipe.additionalEquipment ? ` + ${recipe.additionalEquipment}` : ''}
@@ -2032,11 +1869,11 @@ function RecipeModal({ recipe, onClose, setSelectedImage }) {
 
         {recipe.image && (
           <div className="w-full bg-slate-900 rounded-xl overflow-hidden border border-slate-200 flex items-center justify-center">
-            <img
-              src={recipe.image}
-              alt={recipe.name}
+            <img 
+              src={recipe.image} 
+              alt={recipe.name} 
               onClick={() => setSelectedImage(recipe.image)}
-              className="w-full h-auto max-h-[350px] object-contain cursor-pointer hover:opacity-95 transition"
+              className="w-full h-auto max-h-[350px] object-contain cursor-pointer hover:opacity-95 transition" 
             />
           </div>
         )}
@@ -2047,9 +1884,9 @@ function RecipeModal({ recipe, onClose, setSelectedImage }) {
               <h4 className="font-semibold text-indigo-900 text-sm">Recette sur le web</h4>
               <p className="text-xs text-indigo-700 truncate max-w-[250px]">{recipe.url}</p>
             </div>
-            <a
-              href={recipe.url}
-              target="_blank"
+            <a 
+              href={recipe.url} 
+              target="_blank" 
               rel="noopener noreferrer"
               className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5"
             >
@@ -2081,7 +1918,7 @@ function RecipeModal({ recipe, onClose, setSelectedImage }) {
           </div>
         )}
 
-        <button
+        <button 
           onClick={onClose}
           className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 rounded-xl transition-colors text-sm"
         >
