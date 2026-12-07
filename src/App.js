@@ -413,7 +413,7 @@ function MenuPlanner({ menu, updateMenu, recipes, setMenu, setViewingRecipe, set
   const daysConfig = [
     { key: 'monday', label: 'Lundi', reqCarb: 'Blé' },
     { key: 'tuesday', label: 'Mardi', reqCarb: 'Semoule' },
-    { key: 'wednesday', label: 'Mercredi', reqCarb: '' },
+    { key: 'wednesday', label: 'Mercredi', reqCarb: 'Plaisir' },
     { key: 'thursday', label: 'Jeudi', reqCarb: 'Riz' },
     { key: 'friday', label: 'Vendredi', reqCarb: 'Pommes de terre' },
     { key: 'saturday', label: 'Samedi', reqCarb: 'Plaisir' },
@@ -475,7 +475,7 @@ function MenuPlanner({ menu, updateMenu, recipes, setMenu, setViewingRecipe, set
     const eveningDays = [
       { key: 'mondayDinner', reqCarb: 'Blé' },
       { key: 'tuesdayDinner', reqCarb: 'Semoule' },
-      { key: 'wednesdayDinner', reqCarb: '' },
+      { key: 'wednesdayDinner', reqCarb: 'Plaisir' },
       { key: 'thursdayDinner', reqCarb: 'Riz' },
       { key: 'fridayDinner', reqCarb: 'Pommes de terre' },
       { key: 'saturdayDinner', reqCarb: 'Plaisir' },
