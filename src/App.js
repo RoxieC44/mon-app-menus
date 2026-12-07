@@ -535,7 +535,7 @@ function MenuPlanner({ menu, updateMenu, recipes, setMenu, setViewingRecipe, set
               Générateur Intelligent
             </h2>
             <p className="text-xs text-slate-500">
-              Suggestions automatiques basées sur la saison actuelle ({currentSeason}) sur tous les jours, hors midis en « Restes de la veille ».
+              Suggestions automatiques basées sur la saison actuelle ({currentSeason}).
             </p>
           </div>
           <button
