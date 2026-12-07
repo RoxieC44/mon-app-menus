@@ -1307,7 +1307,7 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
                 </div>
               )}
             </div>
-          ) : (
+            ) : (
             <div className="space-y-2">
               <div className="flex justify-between items-center mb-1">
                 <label className="block text-xs font-semibold text-slate-700 uppercase">Catégorie</label>
@@ -1322,7 +1322,7 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
                 )}
               </div>
 
-              {showNewBakingCatInput || bakingCategories.length === 0 ? (
+              {showNewBakingCatInput ? (
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -1338,15 +1338,13 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
                   >
                     Ajouter
                   </button>
-                  {bakingCategories.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setShowNewBakingCatInput(false)}
-                      className="text-slate-400 hover:text-slate-600 text-xs px-1"
-                    >
-                      ✕
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setShowNewBakingCatInput(false)}
+                    className="text-slate-400 hover:text-slate-600 text-xs px-1"
+                  >
+                    ✕
+                  </button>
                 </div>
               ) : (
                 <select
@@ -1359,12 +1357,12 @@ function AddRecipeForm({ addRecipe, editingRecipe, setEditingRecipe, setActiveTa
                   }}
                   className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:ring-indigo-500"
                 >
-                  <option value="">-- Sans catégorie --</option>
+                  <option value="">-- Choisir une catégorie --</option>
                   {bakingCategories.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               )}
 
-              {bakingCategories.length > 1 && (
+              {bakingCategories.length > 0 && (
                 !showNewBakingCatSelect ? (
                   <button
                     type="button"
